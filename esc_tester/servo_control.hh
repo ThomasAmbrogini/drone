@@ -43,12 +43,12 @@ inline void _change_throttle(state* State, int ThrottlePercentage) {
 
 } /* namespace details */;
 
-inline int init(state* State, coco::pwm_instance PWMInstance) {
+inline int init(state* State, coco::pwm_handle* PWMHandle) {
     int ret {};
 
     State->SequenceState = sequence_state::WAIT_ARMING;
     State->CurrentThrottle = 0;
-    State->PWMHandle = coco::pwm_retrieve_instance(PWMInstance);
+    State->PWMHandle = PWMHandle;
 
     ret = {coco::pwm_init(State->PWMHandle)};
     if (ret != 0) {

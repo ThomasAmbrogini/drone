@@ -4,6 +4,7 @@ namespace coco {
 
 enum class pwm_instance {
     _1,
+    count,
 };
 
 struct pwm_configuration {
@@ -12,11 +13,9 @@ struct pwm_configuration {
     int PulseWidthUs {};
 };
 
-struct pwm_handle {
-    void* PWMInstance {};
-    int PWMChannel {};
-};
+struct pwm_handle;
 
+void pwm_register_instance(pwm_instance PWMInstance, pwm_handle* PWMHandle);
 pwm_handle* pwm_retrieve_instance(pwm_instance Instance);
 
 int pwm_init(pwm_handle* PWMHandle);

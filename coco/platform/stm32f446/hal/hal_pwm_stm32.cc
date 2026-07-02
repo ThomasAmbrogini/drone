@@ -1,39 +1,42 @@
-#include "coco/hal/pwm.hh"
+#include "hal_pwm_stm32.hh"
 
 #include "coco/assert.h"
+#include "coco/hal/clock.hh"
 
 #include "stm32f4xx_ll_bus.h"
+#include "stm32f4xx_ll_gpio.h"
 #include "stm32f4xx_ll_tim.h"
 
 namespace coco {
 
+pwm_handle* PWMInstances[static_cast<int>(pwm_instance::count)] {};
+
 namespace stm32 {
     uint32_t tim_get_channel_compare_value(const TIM_TypeDef* Timer, uint32_t Channel);
     void tim_set_channel_compare_value(TIM_TypeDef* Timer, uint32_t Channel, uint32_t Compare);
+    void tim_enable_rcc_clock(TIM_TypeDef* Timer);
+    bool tim_is_rcc_clock_enabled(TIM_TypeDef* Timer);
+
+
+    void gpio_enable_rcc_clock(GPIO_TypeDef* GPIO);
 } /* namespace stm32 */
 
+void pwm_register_instance(pwm_instance PWMInstance, pwm_handle* PWMHandle) {
+    COCO_ASSERT(PWMInstances[static_cast<int>(PWMInstance)] == nullptr);
+    PWMInstances[static_cast<int>(PWMInstance)] = PWMHandle;
+}
+
 pwm_handle* pwm_retrieve_instance(pwm_instance Instance) {
-    switch (Instance) {
-        case pwm_instance::_1: {
-            static pwm_handle PWMHandle1 {
-                .PWMInstance {TIM5},
-                .PWMChannel {LL_TIM_CHANNEL_CH1},
-            };
-            return &PWMHandle1;
-        }
-    }
-    return nullptr;
+    COCO_ASSERT(PWMInstances[static_cast<int>(Instance)]);
+    return PWMInstances[static_cast<int>(Instance)];
 }
 
 int pwm_init(pwm_handle* PWMHandle) {
     COCO_ASSERT(PWMHandle);
 
-    TIM_TypeDef* Timer {static_cast<TIM_TypeDef*>(PWMHandle->PWMInstance)};
+    TIM_TypeDef* Timer {PWMHandle->PWMInstance};
 
-    //TODO: this should be done through the hal.
-    if (Timer == TIM5) {
-        LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM5);
-    }
+    stm32::tim_enable_rcc_clock(Timer);
 
     LL_TIM_InitTypeDef TIMInit {};
     TIMInit.Prescaler         = 0;
@@ -60,14 +63,18 @@ int pwm_init(pwm_handle* PWMHandle) {
         return -1;
     }
 
+    //TODO: check the error status and use the coco abstraction for gpio.
+    stm32::gpio_enable_rcc_clock(PWMHandle->GPIOHandle);
+    LL_GPIO_Init(PWMHandle->GPIOHandle, &PWMHandle->GPIOInit);
+
     return 0;
 }
 
 pwm_configuration pwm_get(pwm_handle* PWMHandle) {
     COCO_ASSERT(PWMHandle);
-    COCO_ASSERT(LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_TIM5));
+    COCO_ASSERT(stm32::tim_is_rcc_clock_enabled(PWMHandle->PWMInstance));
 
-    TIM_TypeDef* Timer {static_cast<TIM_TypeDef*>(PWMHandle->PWMInstance)};
+    TIM_TypeDef* Timer {PWMHandle->PWMInstance};
     uint32_t Prescaler {LL_TIM_GetPrescaler(Timer) + 1};
 
     return pwm_configuration {
@@ -79,9 +86,9 @@ pwm_configuration pwm_get(pwm_handle* PWMHandle) {
 
 void pwm_enable(pwm_handle* PWMHandle) {
     COCO_ASSERT(PWMHandle);
-    COCO_ASSERT(LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_TIM5));
+    COCO_ASSERT(stm32::tim_is_rcc_clock_enabled(PWMHandle->PWMInstance));
 
-    TIM_TypeDef* Timer {static_cast<TIM_TypeDef*>(PWMHandle->PWMInstance)};
+    TIM_TypeDef* Timer {PWMHandle->PWMInstance};
 
     LL_TIM_CC_EnableChannel(Timer, PWMHandle->PWMChannel);
     LL_TIM_EnableCounter(Timer);
@@ -89,9 +96,9 @@ void pwm_enable(pwm_handle* PWMHandle) {
 
 void pwm_disable(pwm_handle* PWMHandle) {
     COCO_ASSERT(PWMHandle);
-    COCO_ASSERT(LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_TIM5));
+    COCO_ASSERT(stm32::tim_is_rcc_clock_enabled(PWMHandle->PWMInstance));
 
-    TIM_TypeDef* Timer {static_cast<TIM_TypeDef*>(PWMHandle->PWMInstance)};
+    TIM_TypeDef* Timer {PWMHandle->PWMInstance};
     LL_TIM_CC_DisableChannel(Timer, PWMHandle->PWMChannel);
 }
 
@@ -100,9 +107,9 @@ void pwm_disable(pwm_handle* PWMHandle) {
 // with the actual timer input clock (2 * APBx clock on STM32F4).
 void pwm_change_pulse_width(pwm_handle* PWMHandle, int PulseWidthUs) {
     COCO_ASSERT(PWMHandle);
-    COCO_ASSERT(LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_TIM5));
+    COCO_ASSERT(stm32::tim_is_rcc_clock_enabled(PWMHandle->PWMInstance));
 
-    TIM_TypeDef* Timer {static_cast<TIM_TypeDef*>(PWMHandle->PWMInstance)};
+    TIM_TypeDef* Timer {PWMHandle->PWMInstance};
 
     uint32_t Prescaler {LL_TIM_GetPrescaler(Timer) + 1};
     uint32_t Compare {static_cast<uint32_t>(static_cast<uint64_t>(PulseWidthUs) * SystemCoreClock / Prescaler / 1000000UL)};
@@ -111,9 +118,9 @@ void pwm_change_pulse_width(pwm_handle* PWMHandle, int PulseWidthUs) {
 
 void pwm_change_period(pwm_handle* PWMHandle, int PeriodUs) {
     COCO_ASSERT(PWMHandle);
-    COCO_ASSERT(LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_TIM5));
+    COCO_ASSERT(stm32::tim_is_rcc_clock_enabled(PWMHandle->PWMInstance));
 
-    TIM_TypeDef* Timer {static_cast<TIM_TypeDef*>(PWMHandle->PWMInstance)};
+    TIM_TypeDef* Timer {PWMHandle->PWMInstance};
 
     uint32_t Prescaler {LL_TIM_GetPrescaler(Timer) + 1};
     uint32_t Autoreload {static_cast<uint32_t>(static_cast<uint64_t>(PeriodUs) * SystemCoreClock / Prescaler / 1000000UL)};
@@ -160,7 +167,33 @@ namespace stm32 {
         }
         COCO_ASSERT(false);
     }
+
+    void tim_enable_rcc_clock(TIM_TypeDef* Timer) {
+        if (Timer == TIM5) {
+            LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM5);
+            return;
+        }
+
+        COCO_ASSERT(false);
+    }
+
+    bool tim_is_rcc_clock_enabled(TIM_TypeDef* Timer) {
+        if (Timer == TIM5) {
+            return LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_TIM5);
+        }
+
+        COCO_ASSERT(false);
+        return false;
+    }
+
+    void gpio_enable_rcc_clock(GPIO_TypeDef* GPIO) {
+        if (GPIO == GPIOA) {
+            LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOA);
+            return;
+        }
+
+        COCO_ASSERT(false);
+    }
 } /* namespace stm32 */
-
-
 } /* namespace coco */
+

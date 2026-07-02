@@ -7,6 +7,11 @@ target_sources(coco
         os/stm32_sleep.cc
 )
 
+target_include_directories(coco
+    PUBLIC
+        hal/
+)
+
 target_link_libraries(coco
     PUBLIC
         stm32f4_vendor

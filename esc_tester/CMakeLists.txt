@@ -1,5 +1,11 @@
 set(ESC_TESTER_NAME esc_tester)
-add_executable(${ESC_TESTER_NAME}.elf main.cc)
+add_executable(${ESC_TESTER_NAME}.elf)
+target_sources(${ESC_TESTER_NAME}.elf
+    PRIVATE
+        main.cc
+
+        board_${COCO_PLATFORM}.cc
+)
 
 target_link_libraries(${ESC_TESTER_NAME}.elf
     PRIVATE
