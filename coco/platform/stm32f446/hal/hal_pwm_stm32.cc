@@ -12,13 +12,14 @@ namespace coco {
 pwm_handle* PWMInstances[static_cast<int>(pwm_instance::count)] {};
 
 namespace stm32 {
-    uint32_t tim_get_channel_compare_value(const TIM_TypeDef* Timer, uint32_t Channel);
-    void tim_set_channel_compare_value(TIM_TypeDef* Timer, uint32_t Channel, uint32_t Compare);
-    void tim_enable_rcc_clock(TIM_TypeDef* Timer);
-    bool tim_is_rcc_clock_enabled(TIM_TypeDef* Timer);
 
+static uint32_t tim_get_channel_compare_value(const TIM_TypeDef* Timer, uint32_t Channel);
+static void tim_set_channel_compare_value(TIM_TypeDef* Timer, uint32_t Channel, uint32_t Compare);
+static void tim_enable_rcc_clock(TIM_TypeDef* Timer);
+static bool tim_is_rcc_clock_enabled(TIM_TypeDef* Timer);
 
-    void gpio_enable_rcc_clock(GPIO_TypeDef* GPIO);
+static void gpio_enable_rcc_clock(GPIO_TypeDef* GPIO);
+
 } /* namespace stm32 */
 
 void pwm_register_instance(pwm_instance PWMInstance, pwm_handle* PWMHandle) {

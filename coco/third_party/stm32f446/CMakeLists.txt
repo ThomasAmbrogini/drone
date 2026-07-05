@@ -6,6 +6,7 @@ target_sources(stm32f4_vendor
         ll/Src/stm32f4xx_ll_gpio.c
         ll/Src/stm32f4xx_ll_tim.c
         ll/Src/stm32f4xx_ll_rcc.c
+        ll/Src/stm32f4xx_ll_usart.c
         ll/Src/stm32f4xx_ll_utils.c
         ll/Src/stm32f4xx_ll_pwr.c
 )
