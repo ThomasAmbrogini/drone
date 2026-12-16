@@ -1,0 +1,2 @@
+/usr/bin/ar qc libcoco.a CMakeFiles/coco.dir/src/print.cc.obj CMakeFiles/coco.dir/src/console/uart_console.cc.obj CMakeFiles/coco.dir/platform/stm32f446/hal/hal_pwm_stm32.cc.obj CMakeFiles/coco.dir/platform/stm32f446/hal/hal_uart_stm32.cc.obj CMakeFiles/coco.dir/platform/stm32f446/os/stm32_platform.cc.obj CMakeFiles/coco.dir/platform/stm32f446/os/stm32_sleep.cc.obj CMakeFiles/coco.dir/platform/stm32f446/perf.c.obj
+/usr/bin/ranlib libcoco.a
