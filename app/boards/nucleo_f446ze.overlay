@@ -1,12 +1,5 @@
-/*
- * Copyright (c) 2021 Nordic Semiconductor ASA
- * SPDX-License-Identifier: Apache-2.0
- */
-
-/* This devicetree overlay file will be automatically picked by the Zephyr
- * build system when building the sample for the nucleo_f302r8 board. It shows
- * how the example-application can be built on sample boards already provided
- * by Zephyr.
+/* Devicetree overlay for the Nucleo-F446ZE, picked automatically by the
+ * Zephyr build system when building for the nucleo_f446ze board.
  */
 
 / {
@@ -33,6 +26,7 @@
 
 &timers1 {
     status = "okay";
+    st,prescaler = <167>;
 
     pwm1: pwm {
         pinctrl-0 = <&tim1_ch1_pe9>;
