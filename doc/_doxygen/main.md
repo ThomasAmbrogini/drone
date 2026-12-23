@@ -1,5 +1,6 @@
 # Introduction
 
-This is the Doxygen documentation for [example-application].
+API reference for the Drone firmware: a Zephyr-based quadcopter flight
+controller for the STM32 Nucleo-F446ZE.
 
-[example-application]: https://github.com/zephyrproject-rtos/example-application
+Hardware notes and guides live in the Sphinx documentation.

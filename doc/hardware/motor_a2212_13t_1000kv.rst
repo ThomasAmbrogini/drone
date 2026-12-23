@@ -1,0 +1,165 @@
+=============================================
+A2212/13T 1000 KV Motor: Technical Reference
+=============================================
+
+.. contents:: Table of Contents
+   :depth: 2
+   :local:
+
+--------
+
+Overview
+========
+
+The **A2212/13T 1000 KV** is a small brushless **outrunner** motor.
+
+.. note::
+   "A2212" motors are made by many manufacturers with no common standard.
+   The figures below come from the generic *A2212/13T Technical Data* sheet
+   (see `References`_) and seller listings. Weight, size and exact ratings
+   vary slightly between units. Measure anything critical on your own unit.
+
+Name Decoding
+-------------
+
+.. code-block:: text
+
+   A 22 12 / 13T   1000KV
+     │  │     │      │
+     │  │     │      └── 1000 RPM per volt (no load)
+     │  │     └───────── 13 turns of wire per stator tooth
+     │  └─────────────── stator height  ≈ 12 mm
+     └────────────────── stator diameter ≈ 22 mm
+
+--------
+
+Specifications
+==============
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 1
+
+   * - Parameter
+     - Value
+   * - Type
+     - Brushless outrunner, 3-phase
+   * - KV
+     - 1000 RPM/V
+   * - Battery
+     - 2 – 3S LiPo (6 – 10 cells NiCd/NiMH)
+   * - No-load current
+     - 0.5 A @ 10 V
+   * - Winding resistance
+     - 0.090 Ω
+   * - Max current
+     - 13 A for 60 s
+   * - Max power
+     - 150 W (≈ 140 W continuous, 180 W short bursts)
+   * - Max efficiency
+     - 80 %
+   * - Best-efficiency current
+     - 4 – 10 A (> 75 %)
+   * - Poles (magnets)
+     - 14 (7 pole pairs)
+   * - Weight
+     - ≈ 52.7 g (sellers list 47 – 64 g)
+   * - Size
+     - 28 mm diameter × 28 mm bell length
+   * - Shaft
+     - 3.2 mm (1/8"), hardened steel, dual ball bearings
+   * - Max temperature
+     - 80 °C
+   * - Connectors
+     - 3.5 mm gold bullet connectors
+   * - Mounting
+     - M3 tapped holes, 16 mm and 19 mm spacing (on centers)
+   * - Included accessories
+     - Collet-type prop adapter, cross (radial) motor mount
+
+--------
+
+Speed
+=====
+
+KV gives the **no-load** speed: ``RPM ≈ KV × V``. Under load (with a
+propeller) the speed is lower.
+
+.. list-table::
+   :widths: 30 30 40
+   :header-rows: 1
+
+   * - Battery
+     - Voltage
+     - No-load speed (KV × V)
+   * - 3S full
+     - 12.6 V
+     - ≈ 12 600 RPM
+   * - 3S nominal
+     - 11.1 V
+     - ≈ 11 100 RPM
+   * - 2S nominal
+     - 7.4 V
+     - ≈ 7 400 RPM
+
+--------
+
+Use on a Quadcopter
+===================
+
+Spin Direction
+--------------
+
+On a quadcopter, diagonal motors spin the same way and neighbouring
+motors spin opposite ways, so the yaw torques cancel:
+
+.. code-block:: text
+
+        Front
+     M4 (CW)   M2 (CCW)
+         ╲     ╱
+          ╲   ╱
+           ╲ ╱
+           ╱ ╲
+          ╱   ╲
+         ╱     ╲
+     M3 (CCW)  M1 (CW)
+
+The motor itself can spin either way. **To reverse it, swap any two of
+the three phase wires** between the motor and the ESC.
+
+Each motor needs the matching propeller type: **CW** props on CW motors
+and **CCW** props (often marked "R" or "P") on CCW motors. Use the
+numbering and directions of your flight software's mixer; the diagram
+above is only an example.
+
+--------
+
+Wiring
+======
+
+.. code-block:: text
+
+   Motor (3 wires, 3.5 mm bullets)       ESC (3 blue phase wires)
+   ─────────────────────────────         ────────────────────────
+   wire A  ───────────────────────────── phase A
+   wire B  ───────────────────────────── phase B
+   wire C  ───────────────────────────── phase C
+
+   Order does not matter electrically: a wrong order only reverses
+   the spin direction. Swap any two wires to change it.
+
+--------
+
+References
+==========
+
+- `A2212/13T Technical Data sheet`_ (specifications, no-load data and
+  propeller load table)
+- `Components101: 2212 brushless motor`_
+- `RobotShop: XXD A2212 1000 KV kit`_ (included accessories, recommended
+  props)
+
+.. _A2212/13T Technical Data sheet: https://components101.com/sites/default/files/component_datasheet/A2212%20Brushless%20Motor%20Datasheet.pdf
+.. _`Components101: 2212 brushless motor`: https://components101.com/motors/2212-brushless-motor
+.. _`RobotShop: XXD A2212 1000 KV kit`: https://ca.robotshop.com/products/e-s-motor-xxd-a2212-brushless-motor-160w-mounting-base-kits-kv-1000

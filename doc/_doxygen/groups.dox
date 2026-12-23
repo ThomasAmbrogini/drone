@@ -1,17 +1,8 @@
 /**
- * @defgroup drivers Custom driver classes
+ * @defgroup drivers Drivers
  * @{
  *
- * @brief Custom driver classes
- *
- * @}
- */
-
-/**
- * @defgroup lib Custom libraries
- * @{
- *
- * @brief Custom libraries
+ * @brief Out-of-tree drivers used by the drone firmware
  *
  * @}
  */

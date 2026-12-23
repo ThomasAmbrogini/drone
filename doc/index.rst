@@ -1,13 +1,11 @@
-Welcome to Example Application's documentation!
-===============================================
-
-This is a simple Sphinx documentation setup for ``example-application``.
+Drone documentation
+===================
 
 .. toctree::
    :maxdepth: 2
    :caption: Contents
 
-   zephyr
+   hardware/index
 
 Indices and tables
 ==================
