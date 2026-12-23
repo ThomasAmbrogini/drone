@@ -6,6 +6,7 @@ Drone documentation
    :caption: Contents
 
    hardware/index
+   theory/index
 
 Indices and tables
 ==================
