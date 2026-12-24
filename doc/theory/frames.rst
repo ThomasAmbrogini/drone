@@ -15,8 +15,8 @@ Importance of the coordinate frames for a drone.
 
 --------
 
-How to reasong on the rotation matrix formula
-========
+How to reason on the rotation matrix formula
+============================================
 
 The rotation matrix formula (e.g., the 2D rotation matrix) that gives the
 x' component of a vector after rotating the frame contains both the old x
