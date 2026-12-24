@@ -35,3 +35,15 @@
     };
 };
 
+&i2c2 {
+    status = "okay";
+    pinctrl-0 = <&i2c2_sda_pf0 &i2c2_scl_pf1>;
+    pinctrl-names = "default";
+
+    imu: imu@68 {
+        compatible = "invensense,mpu6050";
+        reg = <0x68>;
+        status = "okay";
+    };
+};
+

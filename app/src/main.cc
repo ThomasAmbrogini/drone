@@ -1,5 +1,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/pwm.h>
+#include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/timing/timing.h>
@@ -47,6 +48,27 @@ int main(void)
 
     uint32_t PeriodMs = BLINK_PERIOD_MS_MAX;
     blink_set_period_ms(Blink, PeriodMs);
+
+    const struct device* IMUDev{DEVICE_DT_GET(DT_NODELABEL(imu))};
+    if(!device_is_ready(IMUDev)) {
+        LOG_ERR("IMU device is not ready");
+        return 0;
+    }
+
+    Ret = sensor_sample_fetch(IMUDev);
+    if (Ret != 0) {
+        LOG_ERR("Impossible to read from IMU");
+        return 0;
+    }
+
+    sensor_value IMUGyroXReading{};
+    Ret = sensor_channel_get(IMUDev, SENSOR_CHAN_GYRO_X, &IMUGyroXReading);
+    if (Ret != 0) {
+        LOG_ERR("Impossible reading from the IMU device");
+        return 0;
+    }
+
+    LOG_INF("Sensor reading: %d %d\n", IMUGyroXReading.val1, IMUGyroXReading.val2);
 
     while (1) {
         k_sleep(K_MSEC(100));
