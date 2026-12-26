@@ -55,23 +55,23 @@ int main(void)
         return 0;
     }
 
-    Ret = sensor_sample_fetch(IMUDev);
-    if (Ret != 0) {
-        LOG_ERR("Impossible to read from IMU");
-        return 0;
-    }
-
-    sensor_value IMUGyroXReading{};
-    Ret = sensor_channel_get(IMUDev, SENSOR_CHAN_GYRO_X, &IMUGyroXReading);
-    if (Ret != 0) {
-        LOG_ERR("Impossible reading from the IMU device");
-        return 0;
-    }
-
-    LOG_INF("Sensor reading: %d %d\n", IMUGyroXReading.val1, IMUGyroXReading.val2);
-
     while (1) {
         k_sleep(K_MSEC(100));
+
+        Ret = sensor_sample_fetch(IMUDev);
+        if (Ret != 0) {
+            LOG_ERR("Impossible to read from IMU");
+            return 0;
+        }
+
+        sensor_value IMUGyroXReading{};
+        Ret = sensor_channel_get(IMUDev, SENSOR_CHAN_GYRO_X, &IMUGyroXReading);
+        if (Ret != 0) {
+            LOG_ERR("Impossible reading from the IMU device");
+            return 0;
+        }
+
+        LOG_INF("Sensor reading: %d %d\n", IMUGyroXReading.val1, IMUGyroXReading.val2);
     }
 
     return 0;
